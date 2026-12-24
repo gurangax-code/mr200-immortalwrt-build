@@ -1,0 +1,7 @@
+{
+  "luci-app-mr200lte": {
+    "description": "MR200 LTE modem status and diagnostics",
+    "read": { "ubus": { "luci.mr200lte": [ "get_status", "get_signal", "get_bands" ] } },
+    "write": { "ubus": { "luci.mr200lte": [ "send_at", "send_sms", "set_bands" ] } }
+  }
+}

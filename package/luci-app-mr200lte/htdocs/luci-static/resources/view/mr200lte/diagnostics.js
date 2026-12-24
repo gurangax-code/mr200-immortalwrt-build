@@ -1,0 +1,4 @@
+'use strict';
+'require view';
+'require mr200lte.common as c';
+return view.extend({render:function(){let out=E('pre',{class:'mr-terminal'},'Choose a read-only AT command.');let sel=E('select',{},['ATI','AT+CSQ','AT+COPS?','AT+CREG?','AT+CGREG?','AT+CGATT?','AT+CGDCONT?'].map(x=>E('option',{value:x},x)));let btn=E('button',{class:'btn cbi-button cbi-button-action',click:async()=>{out.textContent='Waiting…';try{let r=await c.atCall(sel.value);out.textContent=r.response||r.error||JSON.stringify(r);}catch(e){out.textContent=String(e);}}},_('Run'));return c.shell(_('Diagnostics'),[c.card(_('Read-only AT command'),[sel,btn,out])]);}});

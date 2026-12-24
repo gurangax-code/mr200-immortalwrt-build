@@ -1,0 +1,18 @@
+#!/bin/sh
+. /usr/share/libubox/jshn.sh
+cfg() { uci -q get "mr200lte.main.$1" 2>/dev/null; }
+err() { json_init; json_add_boolean ok 0; json_add_string error "$1"; json_dump; }
+atq() { p="$1"; c="$2"; [ -c "$p" ] || return 1; stty -F "$p" 115200 raw -echo 2>/dev/null || return 1; ( printf '%s\r' "$c"; sleep 1 ) > "$p" 2>/dev/null & w=$!; out="$(timeout 3 cat "$p" 2>/dev/null | tr -d '\r' | head -c 1024)"; wait "$w" 2>/dev/null; printf '%s' "$out"; }
+case "$1" in
+list) json_init; for m in get_status get_signal get_bands; do json_add_object "$m"; json_close_object; done; json_add_object send_at; json_add_string command string; json_close_object; json_dump ;;
+call)
+case "$2" in
+get_status) p="$(cfg at_port)"; n="$(cfg netifd)"; d="$(cfg netdev)"; [ -n "$n" ] || n=lte; ip link show dev "$d" >/dev/null 2>&1 && present=1 || present=0; up="$(ifstatus "$n" 2>/dev/null | jsonfilter -e '@.up' | head -n1)"; [ "$up" = true ] && connected=1 || connected=0; json_init; json_add_boolean ok 1; json_add_string modem "Huawei ME909s-120"; json_add_string protocol "USB NCM"; json_add_string at_port "${p:-not configured}"; json_add_string netifd "$n"; json_add_string netdev "${d:-not configured}"; json_add_boolean netdev_present "$present"; json_add_boolean interface_up "$connected"; json_dump ;;
+get_signal) p="$(cfg at_port)"; [ -n "$p" ] || { err "Configure AT port first"; exit 0; }; out="$(atq "$p" 'AT+CSQ')"; [ -n "$out" ] || { err "No AT response"; exit 0; }; csq="$(printf '%s\n' "$out" | sed -n 's/.*+CSQ: *\([0-9][0-9]*\),.*/\1/p' | head -n1)"; json_init; json_add_boolean ok 1; json_add_string response "$out"; if [ -n "$csq" ] && [ "$csq" -le 31 ] 2>/dev/null; then json_add_int csq "$csq"; json_add_int rssi_dbm "$(( -113 + 2 * csq ))"; fi; json_dump ;;
+get_bands) json_init; json_add_boolean ok 1; json_add_boolean supported 0; json_add_string state disabled; json_add_string reason "ME909s firmware band commands not verified"; json_dump ;;
+send_at) json_load "$(cat)" 2>/dev/null || { err "Invalid JSON"; exit 0; }; json_get_var c command; case "$c" in AT|ATI|AT+CSQ|AT+COPS\?|AT+CREG\?|AT+CGREG\?|AT+CGATT\?|AT+CGDCONT\?) ;; *) err "Only read-only AT diagnostics allowed"; exit 0;; esac; p="$(cfg at_port)"; [ -n "$p" ] || { err "AT port not configured"; exit 0; }; out="$(atq "$p" "$c")"; json_init; json_add_boolean ok 1; json_add_string command "$c"; json_add_string response "${out:-no response}"; json_dump ;;
+set_bands) err "Band locking disabled pending modem firmware verification" ;;
+*) err "Unknown method" ;;
+esac ;;
+*) exit 1 ;;
+esac

@@ -1,0 +1,4 @@
+'use strict';
+'require view';
+'require mr200lte.common as c';
+return view.extend({load:function(){return Promise.all([c.statusCall(),c.signalCall()]);},render:function(d){let s=d[0]||{},g=d[1]||{};return c.shell(_('Modem status'),[c.note(_('USB NCM modem status. Configure verified AT port in /etc/config/mr200lte for signal data.')),E('div',{class:'mr-grid'},[c.metric(_('Modem'),s.modem||'Huawei ME909s-120'),c.metric(_('Protocol'),s.protocol||'USB NCM'),c.metric(_('LTE link'),s.interface_up?'Connected':'Down'),c.metric(_('AT port'),s.at_port),c.metric(_('Network device'),s.netdev),c.metric(_('RSSI'),g.rssi_dbm!=null?g.rssi_dbm+' dBm':'--')]),c.card(_('Signal response'),[E('pre',{class:'mr-terminal'},g.response||g.error||'No reading')]),E('button',{class:'btn cbi-button cbi-button-action',click:()=>window.location.reload()},_('Refresh'))]);}});

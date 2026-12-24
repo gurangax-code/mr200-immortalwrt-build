@@ -1,4 +1,4 @@
-name: Build MR200 v1 ImmortalWrt 24.10 (retry after partition fix)
+name: Build MR200 v1 ImmortalWrt 24.10 (retry after partition fix - build trigger)
 
 on:
   workflow_dispatch:

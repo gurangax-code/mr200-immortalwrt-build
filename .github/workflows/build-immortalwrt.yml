@@ -1,4 +1,4 @@
-name: Build MR200 v1 ImmortalWrt 24.10 (SSL backend conflict fix)
+name: Build MR200 v1 ImmortalWrt 24.10 (select mbedtls wpad)
 
 on:
   workflow_dispatch:
@@ -52,6 +52,8 @@ jobs:
           CONFIG_PACKAGE_luci-ssl=y
           CONFIG_PACKAGE_libustream-mbedtls20201210=y
           CONFIG_PACKAGE_libustream-openssl20201210=n
+          CONFIG_PACKAGE_wpad-openssl=n
+          CONFIG_PACKAGE_wpad-basic-mbedtls=y
           CONFIG_PACKAGE_luci-app-mr200lte=y
           CONFIG_PACKAGE_luci-proto-ncm=y
           CONFIG_PACKAGE_kmod-usb2=y

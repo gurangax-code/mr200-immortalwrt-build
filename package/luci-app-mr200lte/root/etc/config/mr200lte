@@ -1,5 +1,5 @@
 config main 'main'
-	option at_port ''
+	option at_port '/dev/ttyUSB0'
 	option netifd 'lte'
 	option netdev ''
 	option theme 'system'

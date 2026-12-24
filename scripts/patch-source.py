@@ -31,6 +31,7 @@ if s.count(old) != 1:
     raise SystemExit("MR200 v1 DTS partition block not found exactly once.")
 s = s.replace(old, new)
 for a, b in [
+    ("reg = <0x7d0000 0x10000>", "reg = <0xfd0000 0x10000>"),
     ("partition@7e0000", "partition@fe0000"),
     ("reg = <0x7e0000 0x10000>", "reg = <0xfe0000 0x10000>"),
     ("partition@7f0000", "partition@ff0000"),

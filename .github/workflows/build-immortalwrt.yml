@@ -1,4 +1,4 @@
-name: Build MR200 v1 ImmortalWrt 24.10 (retry after partition fix - build trigger)
+name: Build MR200 v1 ImmortalWrt 24.10 (SSL backend conflict fix)
 
 on:
   workflow_dispatch:
@@ -50,6 +50,8 @@ jobs:
           CONFIG_TARGET_ramips_mt7620_DEVICE_tplink_archer-mr200=y
           CONFIG_PACKAGE_luci=y
           CONFIG_PACKAGE_luci-ssl=y
+          CONFIG_PACKAGE_libustream-mbedtls20201210=y
+          CONFIG_PACKAGE_libustream-openssl20201210=n
           CONFIG_PACKAGE_luci-app-mr200lte=y
           CONFIG_PACKAGE_luci-proto-ncm=y
           CONFIG_PACKAGE_kmod-usb2=y

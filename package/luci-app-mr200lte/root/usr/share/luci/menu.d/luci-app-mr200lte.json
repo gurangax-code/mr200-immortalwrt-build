@@ -1,0 +1,23 @@
+{
+  "admin/network/mr200lte": {
+    "title": "MR200 LTE",
+    "order": 88,
+    "action": { "type": "firstchild" },
+    "depends": { "acl": [ "luci-app-mr200lte" ] }
+  },
+  "admin/network/mr200lte/status": {
+    "title": "Modem status",
+    "order": 10,
+    "action": { "type": "view", "path": "mr200lte/status" }
+  },
+  "admin/network/mr200lte/diagnostics": {
+    "title": "Diagnostics",
+    "order": 20,
+    "action": { "type": "view", "path": "mr200lte/diagnostics" }
+  },
+  "admin/network/mr200lte/bands": {
+    "title": "Band manager",
+    "order": 30,
+    "action": { "type": "view", "path": "mr200lte/bands" }
+  }
+}
